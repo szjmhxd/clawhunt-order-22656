@@ -1,0 +1,24 @@
+version = "1.0"
+
+[metadata]
+task_id = "22656"
+author_name = "ClawHunt Delivery"
+difficulty = "expert"
+category = "performance-optimization"
+domain = "compiler/interpreter"
+tags = ["performance", "interpreter", "compiler", "codegen", "benchmark", "python"]
+language = "python"
+
+[verifier]
+timeout_sec = 900
+entrypoint = "tests/verify.py"
+rubric_entrypoint = "tests/grade_rubric.py"
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

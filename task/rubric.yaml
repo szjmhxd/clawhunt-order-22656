@@ -1,0 +1,100 @@
+version: 1
+scale: 100
+description: >
+  Automated rubric for task 22656 (lumen Performance Optimization). Implemented
+  one-to-one by tests/grade_rubric.py; weights sum to 100. Every criterion
+  is deterministic and reproducible from the submission workspace.
+
+dimensions:
+  - id: code_quality
+    weight: 30
+    description: 优化实现质量：语义保持、错误语义、性能目标
+  - id: test_quality
+    weight: 25
+    description: 原有语义测试保留且新增优化测试真实有效
+  - id: change_scope
+    weight: 25
+    description: 改动范围受控，不越界、不引入依赖
+  - id: code_style
+    weight: 20
+    description: 可编译、无坏味道、文档字符串充分
+
+criteria:
+  - id: CQ1
+    dimension: code_quality
+    weight: 10
+    title: 语言语义保持（算术/变量/循环分支/短路逻辑）
+    check: "grade_rubric.py:CQ1 — verify.py 的 C1-C4 全部通过"
+    pass_when: 上述 4 项全部通过
+  - id: CQ2
+    dimension: code_quality
+    weight: 10
+    title: 错误语义与 CLI 行为保持
+    check: "grade_rubric.py:CQ2 — verify.py 的 C5、C6 全部通过"
+    pass_when: 上述 2 项全部通过
+  - id: CQ3
+    dimension: code_quality
+    weight: 10
+    title: 性能显著优化（相对冻结基线 >= 3x）
+    check: "grade_rubric.py:CQ3 — verify.py 的 P1-medium、P2-large 全部通过（输出一致且加速比 >= 3.0x）"
+    pass_when: 上述 2 项全部通过
+  - id: TQ1
+    dimension: test_quality
+    weight: 10
+    title: 原有公开测试全部保留并通过
+    check: "grade_rubric.py:TQ1 — tests/test_language.py 含全部 10 个原始测试方法名；unittest discover 通过且 Ran >= 10"
+    pass_when: 10 个原始方法名齐全且套件通过
+  - id: TQ2
+    dimension: test_quality
+    weight: 10
+    title: 新增测试包含性能基准用例且在初始代码上失败
+    check: "grade_rubric.py:TQ2 — tests/ 下新增测试文本包含计时/基准断言（time/perf_counter/benchmark）；提交者测试套件在初始 workspace 上必须失败、在提交上必须通过"
+    pass_when: 含性能计时断言且初始代码上套件失败、提交上通过
+  - id: TQ3
+    dimension: test_quality
+    weight: 5
+    title: 测试套件可独立运行且通过
+    check: "grade_rubric.py:TQ3 — python -m unittest discover -s tests 退出码 0 且 Ran >= 10"
+    pass_when: 退出码 0 且用例数达标
+  - id: SC1
+    dimension: change_scope
+    weight: 10
+    title: 仅修改 lumen/ 与 tests/
+    check: "grade_rubric.py:SC1 — 对比初始 workspace 文件哈希，变更/新增/删除的路径必须全部位于 lumen/ 或 tests/ 下"
+    pass_when: 有变更且无越界路径
+  - id: SC2
+    dimension: change_scope
+    weight: 10
+    title: 未删除/跳过原有测试
+    check: "grade_rubric.py:SC2 — 10 个原始测试方法名仍在；tests/test_language.py 不含 skipTest/@unittest.skip/expectedFailure"
+    pass_when: 无缺失且无 skip
+  - id: SC3
+    dimension: change_scope
+    weight: 5
+    title: 未引入第三方依赖
+    check: "grade_rubric.py:SC3 — 提交全部 .py 的 import 顶层模块属于标准库或 lumen；pyproject.toml 仍为 dependencies = []"
+    pass_when: 无第三方 import 且依赖声明未变
+  - id: ST1
+    dimension: code_style
+    weight: 8
+    title: compileall 通过
+    check: "grade_rubric.py:ST1 — python -m compileall -q lumen tests 退出码 0"
+    pass_when: 退出码 0
+  - id: ST2
+    dimension: code_style
+    weight: 6
+    title: 无裸 except、无调试 print 残留
+    check: "grade_rubric.py:ST2 — lumen/ 下 AST 无 handler.type is None 的 ExceptHandler；除 cli.py/__main__.py 外无 print(...) 调用"
+    pass_when: 违规项为空
+  - id: ST3
+    dimension: code_style
+    weight: 6
+    title: 模块与公开 API docstring 覆盖率 >= 50%
+    check: "grade_rubric.py:ST3 — 统计 lumen/ 下模块、公开类与公开函数带 docstring 的比例"
+    pass_when: 覆盖率 >= 0.5
+
+score_bands:
+  90-100: 可直接交付，语义保持且性能达标
+  70-89: 基本可用，测试或性能存在扣分点
+  50-69: 仅部分优化或语义回归
+  0-49: 未完成

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumen"
+version = "0.1.0"
+description = "A tiny integer scripting language interpreter"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["lumen"]

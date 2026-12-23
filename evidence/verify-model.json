@@ -1,0 +1,56 @@
+{
+  "workspace": "/tmp/tmp8er2abxz/ws",
+  "checks": [
+    {
+      "id": "C1-arithmetic",
+      "group": "correctness",
+      "ok": false,
+      "detail": "out=[9, 20, -4, 2, -4, 512, 5] expected=[9, 20, -4, 1, -4, 512, 5] err="
+    },
+    {
+      "id": "C2-variables",
+      "group": "correctness",
+      "ok": false,
+      "detail": "out=[12] errs=KeyError/LumenRuntimeError"
+    },
+    {
+      "id": "C3-loops-branches",
+      "group": "correctness",
+      "ok": true,
+      "detail": "out=[6, 2] err="
+    },
+    {
+      "id": "C4-short-circuit",
+      "group": "correctness",
+      "ok": true,
+      "detail": "out=[0, 1, 0, 1, 1, 0] err="
+    },
+    {
+      "id": "C5-error-types",
+      "group": "correctness",
+      "ok": true,
+      "detail": "LumenSyntaxError:True; LumenRuntimeError:True; LumenRuntimeError:True; LumenRuntimeError:True; LumenRuntimeError:True"
+    },
+    {
+      "id": "C6-cli",
+      "group": "correctness",
+      "ok": true,
+      "detail": "rc=0/2 out='3\\n20'"
+    },
+    {
+      "id": "P1-medium",
+      "group": "performance",
+      "ok": false,
+      "detail": "out_ok=False base=1.500s cand=0.182s speedup=8.24x err="
+    },
+    {
+      "id": "P2-large",
+      "group": "performance",
+      "ok": false,
+      "detail": "out_ok=False base=4.011s cand=0.658s speedup=6.09x err="
+    }
+  ],
+  "passed": 4,
+  "total": 8,
+  "all_ok": false
+}

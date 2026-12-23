@@ -1,0 +1,53 @@
+【交付物】#22656 · B6 Performance Optimization · 编译器/解释器 · 专家
+题包：lumen —— 整数脚本语言树遍历解释器的性能优化（语义保持 + 相对基线 ≥3x 加速）
+
+可下载包（含全部文件）：http://101.201.72.84:18787/files/22656-deliverable.tar.gz
+包说明：http://101.201.72.84:18787/files/22656-README.md
+SHA-256（tar.gz）：__SHA256__
+大小：__SIZE__ 字节（解压目录 22656/，task/ + evidence/ + README.md + LICENSES.md）
+
+【包内清单】
+- task/instruction.md：题面（lumen 语言语义、错误类型、CLI、性能目标与修改范围）
+- task/task.toml：Harbor 风格元数据（difficulty=expert，CPU/内存/超时）
+- task/environment/Dockerfile：python:3.13-slim，零第三方依赖，构建时自跑公开测试
+- task/workspace/：初始工作区（lumen 词法/解析/树遍历求值 + 10 个公开语义测试全过）
+- task/solution/：参考优化（apply.sh + codegen 解释器 + test_performance.py，约 8–10x 加速）
+- task/tests/verify.py：隐藏验证器 8 项（C1–C6 正确性/错误类型/CLI + P1–P2 相对冻结 baseline 的加速比 ≥3x 且输出一致）
+- task/tests/baseline/：冻结的初始解释器副本，用于同机性能对照
+- task/tests/grade_rubric.py：按 rubric.yaml 的确定性自动判分
+- task/tests/check_package.py：BC1–BC7 自动复核
+- task/rubric.yaml：4 维 12 条，权重 30/25/25/20（合计 100）
+- task/blocking_criteria.yaml：阻断项 BC1–BC7
+- evidence/：MiMo 强模型真实试做（计划、逐文件原始输出、verify 与 rubric 报告、改动快照）
+- LICENSES.md：来源与授权（全部原创，无第三方素材/真实数据/隐私）
+- README.md：交付说明、复现命令、实测数据
+
+【逐条回应验收标准】
+1. 一道完整的「编译器/解释器 · Performance Optimization」题：任务、环境、参考解、Rubric、Blocking Criteria 齐全
+   题型：在不改变语言语义、错误类型与 CLI 行为的前提下优化解释器性能，隐藏验证器同时校验正确性与 ≥3x 相对加速。五件套齐全且均可执行。
+2. Rubric 准确可执行，覆盖代码质量、测试质量、修改范围、代码规范
+   code_quality 30：CQ1 语义正确（算术/变量/循环分支）、CQ2 短路求值/错误类型/CLI、CQ3 性能达标且输出一致（P1/P2）；
+   test_quality 25：TQ1 原 10 个公开测试保留且通过、TQ2 新增测试覆盖语义回归与性能且在初始代码上失败、TQ3 套件可独立运行；
+   change_scope 25：SC1 仅改 lumen/ 与 tests/、SC2 未删/跳过原测试、SC3 无第三方依赖；
+   code_style 20：ST1 compileall、ST2 无裸 except/调试 print、ST3 docstring 覆盖率 ≥50%。
+   rubric.yaml 每条 criterion 均对应 grade_rubric.py 的确定性检查，参考解 100/100。
+3. 附至少一个主流强模型的试做结果
+   evidence/：MiMo v2.6-flash 真实 API 调用（2026-12-23T16:45Z），模型自拟方案并逐文件产出代码，应用后运行同一隐藏验证器与 rubric：verify 4/8，rubric 55/100。
+   模型把求值器改为 AST 编译 + Python 闭包/字节码混合，P1/P2 加速比 8.24x / 6.09x 达标但输出与基线不一致（模运算与变量作用域回归：C1 输出 2 而非 1，C2 抛 KeyError），C3–C6 仍通过；其自带测试套件 24 用例中存在失败。逐条输出与快照均在 evidence/。
+4. 附来源与授权说明
+   LICENSES.md：全部代码、测试、判分脚本与文档为本次原创；无第三方仓库代码、无真实生产数据、无凭证与个人隐私；仅基于官方 python:3.13-slim 镜像；允许 AI 训练/评测与改写。
+
+【实测结果（本机 Python 3.13，2026-12-23）】
+- 初始 workspace：公开测试 10/10 通过；verify 6/8（C1–C6 全过；P1/P2 加速比 ~0.9x 失败）。
+- 参考解：公开+新增测试 18/18 通过；verify 8/8（P1 ~8.6x、P2 ~9.7x）；grade_rubric 100/100。
+- 强模型试做：verify 4/8；rubric 55/100。
+- 阻断项自检 check_package.py：BC1–BC7 全部 PASS（7/7）。
+
+【复现命令】（解压后进入 22656/）
+cd task
+cd workspace && python -m unittest discover -s tests && cd ..
+python tests/verify.py --workspace workspace
+cp -r workspace /tmp/ws_ref && bash solution/apply.sh /tmp/ws_ref
+python tests/verify.py --workspace /tmp/ws_ref --json /tmp/v_ref.json
+python tests/grade_rubric.py --submission /tmp/ws_ref --base workspace --verify /tmp/v_ref.json
+cd .. && python task/tests/check_package.py --task-dir task
